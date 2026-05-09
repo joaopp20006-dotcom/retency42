@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Retency42 — Sistema Inteligente de Recuperação de Clientes" />
+  <title>Retency42 · Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--r-black);
+      color: var(--r-white);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --r-black:        #0a0a0c;
+      --r-dark:         #111116;
+      --r-card:         #16161d;
+      --r-card2:        #1c1c26;
+      --r-border:       rgba(255,255,255,0.07);
+      --r-border2:      rgba(255,255,255,0.12);
+      --r-purple:       #6B5FE8;
+      --r-purple-light: #8b7ff5;
+      --r-purple-dim:   rgba(107,95,232,0.15);
+      --r-white:        #f0f0f5;
+      --r-muted:        #6b6b7e;
+      --r-muted2:       #9090a0;
+      --r-green:        #2dd4a7;
+      --r-green-dim:    rgba(45,212,167,0.12);
+      --r-amber:        #f5a623;
+      --r-amber-dim:    rgba(245,166,35,0.12);
+      --r-red:          #f04f5a;
+      --r-red-dim:      rgba(240,79,90,0.12);
+      --sidebar-w:      220px;
+      --topbar-h:       64px;
+      --font:           'Barlow', sans-serif;
+      --font-cond:      'Barlow Condensed', sans-serif;
+      --radius-sm:      6px;
+      --radius-md:      10px;
+      --radius-lg:      14px;
+      --radius-xl:      18px;
+      --transition:     0.15s ease;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--r-dark); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+    /* ===== LAYOUT ===== */
+    .layout { display: flex; min-height: 100dvh; position: relative; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--r-dark);
+      border-right: 1px solid var(--r-border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100dvh;
+      z-index: 100;
+      overflow-y: auto;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 99;
+      backdrop-filter: blur(2px);
+    }
+
+    .logo-area {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--r-border);
+      flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-family: var(--font-cond);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--r-white);
+    }
+    .logo-name span { color: var(--r-purple-light); }
+
+    .logo-tag {
+      font-size: 10px;
+      color: var(--r-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .nav-section { padding: 8px 10px 0; flex: 1; }
+
+    .nav-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--r-muted);
+      padding: 14px 10px 5px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--r-muted2);
+      transition: all var(--transition);
+      margin-bottom: 2px;
+      user-select: none;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--r-white); }
+    .nav-item.active {
+      background: var(--r-purple-dim);
+      color: var(--r-purple-light);
+      border-color: rgba(107,95,232,0.2);
+    }
+
+    .nav-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--r-red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      line-height: 16px;
+    }
+
+    .wa-indicator {
+      margin-left: auto;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #25d366;
+      box-shadow: 0 0 6px rgba(37,211,102,0.5);
+    }
+
+    .sidebar-bottom {
+      padding: 14px 10px;
+      border-top: 1px solid var(--r-border);
+      flex-shrink: 0;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      border: 1px solid var(--r-border);
+      transition: background var(--transition);
+    }
+    .user-pill:hover { background: rgba(255,255,255,0.06); }
+
+    .user-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--r-purple) 0%, #4040cc 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 12px; font-weight: 500; color: var(--r-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-plan { font-size: 10px; color: var(--r-purple-light); }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: var(--topbar-h);
+      background: var(--r-dark);
+      border-bottom: 1px solid var(--r-border);
+      position: sticky;
+      top: 0; z-index: 50;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left h1 {
+      font-family: var(--font-cond);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--r-white);
+    }
+    .topbar-left p { font-size: 11px; color: var(--r-muted); margin-top: 1px; }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .hamburger {
+      display: none;
+      width: 36px; height: 36px;
+      border: 1px solid var(--r-border);
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.04);
+      align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .hamburger:hover { background: rgba(255,255,255,0.08); }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: var(--font);
+      border: none;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04);
+      color: var(--r-muted2);
+      border: 1px solid var(--r-border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.07); color: var(--r-white); }
+    .btn-primary {
+      background: var(--r-purple);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(107,95,232,0.3);
+    }
+    .btn-primary:hover { background: var(--r-purple-light); box-shadow: 0 0 28px rgba(107,95,232,0.45); }
+
+    /* ===== TABS ===== */
+    .tabs { display: flex; gap: 3px; padding: 3px; background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); border: 1px solid var(--r-border); }
+    .tab { padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: 500; color: var(--r-muted); cursor: pointer; transition: all var(--transition); user-select: none; }
+    .tab.active { background: var(--r-card); color: var(--r-white); }
+    .tab:hover:not(.active) { color: var(--r-muted2); }
+
+    /* ===== MAIN ===== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100dvh;
+    }
+
+    .content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    /* ===== ALERT BANNER ===== */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(240,79,90,0.07);
+      border: 1px solid rgba(240,79,90,0.22);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: border-color var(--transition);
+    }
+    .alert-banner:hover { border-color: rgba(240,79,90,0.38); }
+
+    .alert-icon {
+      width: 36px; height: 36px;
+      background: var(--r-red-dim);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .alert-text { flex: 1; min-width: 0; }
+    .alert-text strong { font-size: 13px; color: var(--r-red); font-weight: 600; display: block; }
+    .alert-text p { font-size: 11px; color: var(--r-muted2); margin-top: 2px; }
+
+    .alert-cta {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; color: var(--r-red); font-weight: 500;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ===== METRIC CARDS ===== */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--r-card);
+      border: 1px solid var(--r-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--transition), transform var(--transition);
+      cursor: default;
+    }
+    .metric-card:hover { border-color: var(--r-border2); transform: translateY(-2px); }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .metric-card.green::before { background: var(--r-green); }
+    .metric-card.purple::before { background: var(--r-purple); }
+    .metric-card.amber::before { background: var(--r-amber); }
+    .metric-card.red::before { background: var(--r-red); }
+
+    .metric-label { font-size: 10px; color: var(--r-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+    .metric-value { font-family: var(--font-cond); font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 8px; }
+    .metric-card.green .metric-value  { color: var(--r-green); }
+    .metric-card.purple .metric-value { color: var(--r-purple-light); }
+    .metric-card.amber .metric-value  { color: var(--r-amber); }
+    .metric-card.red .metric-value    { color: var(--r-red); }
+
+    .metric-delta { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--r-muted); flex-wrap: wrap; }
+    .delta-up { color: var(--r-green); }
+    .delta-dn { color: var(--r-red); }
+
+    /* ===== MAIN GRID ===== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .side-col { display: flex; flex-direction: column; gap: 18px; }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--r-card);
+      border: 1px solid var(--r-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--r-border);
+    }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--r-white); letter-spacing: 0.3px; }
+    .card-sub   { font-size: 11px; color: var(--r-muted); margin-top: 2px; }
+    .card-action {
+      font-size: 11px; color: var(--r-purple-light); cursor: pointer;
+      padding: 4px 10px; border-radius: var(--radius-sm);
+      background: var(--r-purple-dim); transition: background var(--transition);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .card-action:hover { background: rgba(107,95,232,0.25); }
+
+    /* ===== CLIENT TABLE ===== */
+    .ct-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    .client-table { width: 100%; min-width: 600px; }
+
+    .ct-header {
+      display: grid;
+      grid-template-columns: 1fr 90px 90px 100px 120px;
+      padding: 9px 18px;
+      font-size: 10px; color: var(--r-muted);
+      letter-spacing: 1px; text-transform: uppercase;
+      border-bottom: 1px solid var(--r-border);
+    }
+
+    .ct-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 90px 100px 120px;
+      padding: 12px 18px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background var(--transition);
+      cursor: pointer;
+    }
+    .ct-row:hover { background: rgba(255,255,255,0.025); }
+    .ct-row:last-child { border-bottom: none; }
+
+    .client-info { display: flex; align-items: center; gap: 10px; }
+
+    .client-avatar {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .av-red    { background: var(--r-red-dim);    color: var(--r-red);          border: 1px solid rgba(240,79,90,0.2); }
+    .av-amber  { background: var(--r-amber-dim);  color: var(--r-amber);         border: 1px solid rgba(245,166,35,0.2); }
+    .av-green  { background: var(--r-green-dim);  color: var(--r-green);         border: 1px solid rgba(45,212,167,0.2); }
+    .av-purple { background: var(--r-purple-dim); color: var(--r-purple-light);  border: 1px solid rgba(107,95,232,0.2); }
+
+    .client-name { font-size: 13px; font-weight: 500; color: var(--r-white); }
+    .client-seg  { font-size: 11px; color: var(--r-muted); }
+
+    .col-val   { font-size: 13px; color: var(--r-white); }
+    .col-muted { font-size: 11px; color: var(--r-muted); margin-top: 2px; }
+
+    /* ===== RISK PILLS ===== */
+    .risk-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+    }
+    .risk-high   { background: var(--r-red-dim);   color: var(--r-red);   border: 1px solid rgba(240,79,90,0.2); }
+    .risk-med    { background: var(--r-amber-dim); color: var(--r-amber); border: 1px solid rgba(245,166,35,0.2); }
+    .risk-low    { background: var(--r-green-dim); color: var(--r-green); border: 1px solid rgba(45,212,167,0.2); }
+    .risk-dot    { width: 5px; height: 5px; border-radius: 50%; }
+    .risk-high .risk-dot { background: var(--r-red); }
+    .risk-med  .risk-dot { background: var(--r-amber); }
+    .risk-low  .risk-dot { background: var(--r-green); }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: var(--radius-sm);
+      font-size: 11px; font-weight: 500;
+      cursor: pointer; transition: all var(--transition);
+      border: none; font-family: var(--font);
+    }
+    .action-recover { background: var(--r-purple-dim); color: var(--r-purple-light); border: 1px solid rgba(107,95,232,0.2); }
+    .action-recover:hover { background: rgba(107,95,232,0.25); }
+    .action-view    { background: rgba(255,255,255,0.04); color: var(--r-muted2); border: 1px solid var(--r-border); }
+    .action-view:hover { background: rgba(255,255,255,0.07); color: var(--r-white); }
+
+    /* ===== DONUT ===== */
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px 18px 18px; }
+
+    .donut-legend { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 18px; }
+    .legend-item  { display: flex; align-items: center; gap: 8px; }
+    .legend-dot   { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name  { font-size: 12px; color: var(--r-muted2); flex: 1; }
+    .legend-count { font-size: 12px; font-weight: 600; color: var(--r-white); }
+    .legend-pct   { font-size: 10px; color: var(--r-muted); margin-left: 4px; }
+
+    /* ===== WHATSAPP BAR ===== */
+    .whatsapp-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(37,211,102,0.07);
+      border: 1px solid rgba(37,211,102,0.18);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin: 0 18px 14px;
+    }
+    .wa-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #25d366;
+      animation: pulse-wa 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse-wa {
+      0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(37,211,102,0.4); }
+      50%      { box-shadow: 0 0 0 5px rgba(37,211,102,0); }
+    }
+    .wa-text { font-size: 12px; color: #6dd98c; flex: 1; min-width: 0; }
+    .wa-text strong { color: #6dd98c; }
+    .wa-count { font-size: 12px; font-weight: 700; color: #25d366; flex-shrink: 0; }
+
+    /* ===== ACTIVITY ===== */
+    .activity-item {
+      display: flex; gap: 11px;
+      padding: 11px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      align-items: flex-start;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .activity-item:hover { background: rgba(255,255,255,0.02); }
+    .activity-item:last-child { border-bottom: none; }
+
+    .act-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .act-green  { background: var(--r-green-dim); }
+    .act-red    { background: var(--r-red-dim); }
+    .act-purple { background: var(--r-purple-dim); }
+    .act-amber  { background: var(--r-amber-dim); }
+
+    .act-text { flex: 1; min-width: 0; }
+    .act-msg  { font-size: 12px; color: var(--r-white); line-height: 1.4; }
+    .act-msg strong { font-weight: 600; }
+    .act-time { font-size: 10px; color: var(--r-muted); margin-top: 2px; }
+    .act-val  { font-size: 12px; font-weight: 600; color: var(--r-green); white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+    .act-val.neg { color: var(--r-red); }
+
+    /* ===== MOBILE BOTTOM NAV ===== */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--r-dark);
+      border-top: 1px solid var(--r-border);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      z-index: 200;
+    }
+    .mobile-nav-inner { display: flex; justify-content: space-around; }
+    .mnav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 12px;
+      cursor: pointer; color: var(--r-muted); font-size: 10px;
+      transition: color var(--transition);
+      position: relative;
+    }
+    .mnav-item.active { color: var(--r-purple-light); }
+    .mnav-item svg { width: 20px; height: 20px; }
+    .mnav-badge {
+      position: absolute; top: 0; right: 6px;
+      background: var(--r-red); color: #fff;
+      font-size: 9px; font-weight: 700;
+      width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ===== RESPONSIVE ===== */
+
+    /* Tablet (≤ 1024px): hide sidebar, collapse main grid */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main { margin-left: 0; }
+      .hamburger { display: flex; }
+      .main-grid { grid-template-columns: 1fr; }
+      .side-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    }
+
+    /* Medium (≤ 768px): 2-col metrics */
+    @media (max-width: 768px) {
+      :root { --topbar-h: auto; }
+      .topbar {
+        padding: 12px 16px;
+        height: auto;
+        min-height: 56px;
+        gap: 8px;
+      }
+      .topbar-left h1 { font-size: 15px; }
+      .topbar-left p  { display: none; }
+      .topbar-right .tabs { display: none; }
+      .btn-ghost { display: none; }
+      .btn-primary { padding: 7px 12px; font-size: 11px; }
+
+      .content { padding: 14px; gap: 14px; }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .metric-card { padding: 14px; }
+      .metric-value { font-size: 24px; }
+      .main-grid { gap: 14px; }
+      .side-col { grid-template-columns: 1fr; }
+
+      .alert-cta { display: none; }
+      .alert-banner { padding: 12px 14px; }
+
+      .ct-header, .ct-row {
+        grid-template-columns: 1fr 80px 90px;
+      }
+      .ct-col-ticket,
+      .ct-col-action { display: none; }
+    }
+
+    /* Mobile (≤ 480px): full mobile layout */
+    @media (max-width: 480px) {
+      .metrics-row { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .metric-card { padding: 12px; }
+      .metric-label { font-size: 9px; margin-bottom: 7px; }
+      .metric-value { font-size: 22px; }
+      .metric-delta { font-size: 10px; }
+
+      .card-header { padding: 12px 14px; }
+      .card-title { font-size: 12px; }
+      .card-sub   { font-size: 10px; }
+      .card-action { font-size: 10px; padding: 3px 8px; }
+
+      .ct-header, .ct-row { grid-template-columns: 1fr 80px; padding: 10px 14px; }
+      .ct-col-lastseen, .ct-col-ticket, .ct-col-action { display: none; }
+      .ct-col-risk { display: flex; align-items: center; }
+
+      .client-avatar { width: 28px; height: 28px; font-size: 10px; border-radius: 7px; }
+      .client-name { font-size: 12px; }
+      .client-seg  { font-size: 10px; }
+      .risk-pill   { font-size: 10px; padding: 2px 7px; }
+
+      .donut-wrap { padding: 16px 14px 14px; }
+      .activity-item { padding: 10px 14px; }
+      .act-msg  { font-size: 11px; }
+      .act-time { font-size: 9px; }
+
+      .whatsapp-bar { margin: 0 14px 12px; padding: 9px 12px; }
+      .wa-text { font-size: 11px; }
+
+      .content { padding: 10px 10px calc(70px + env(safe-area-inset-bottom)); }
+      .mobile-nav { display: block; }
+
+      .hamburger { width: 32px; height: 32px; }
+      .btn-primary { padding: 6px 10px; font-size: 11px; }
+    }
+
+    /* Very small (≤ 360px) */
+    @media (max-width: 360px) {
+      .logo-name { font-size: 15px; letter-spacing: 2px; }
+      .metrics-row { grid-template-columns: 1fr 1fr; gap: 7px; }
+    }
+
+    /* Large desktop (≥ 1440px) */
+    @media (min-width: 1440px) {
+      :root { --sidebar-w: 240px; }
+      .main-grid { grid-template-columns: 1fr 360px; }
+      .content { padding: 32px; gap: 24px; }
+      .topbar { padding: 0 32px; }
+    }
+
+    /* Print */
+    @media print {
+      .sidebar, .topbar, .mobile-nav, .alert-banner { display: none !important; }
+      .main { margin-left: 0; }
+      .content { padding: 0; }
+      body { background: #fff; color: #000; }
+      .card { border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR OVERLAY (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menu principal">
+    <div class="logo-area">
+      <div class="logo-name">RETENCY<span>42</span></div>
+      <div class="logo-tag">Retenção Inteligente</div>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">Principal</div>
+
+      <div class="nav-item active" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        Dashboard
+      </div>
+
+      <div class="nav-item" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        Clientes
+        <span class="nav-badge" aria-label="23 clientes em risco">23</span>
+      </div>
+
+      <div class="nav-item" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        Risco &amp; Score
+      </div>
+
+      <div class="nav-item" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        Campanhas
+      </div>
+
+      <div class="nav-label">Análise</div>
+
+      <div class="nav-item" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        Métricas
+      </div>
+
+      <div class="nav-item" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        Histórico
+      </div>
+
+      <div class="nav-label">Integração</div>
+
+      <div class="nav-item" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.24 2 2 0 0 1 3.62 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        WhatsApp
+        <div class="wa-indicator" title="Conectado" aria-label="WhatsApp conectado"></div>
+      </div>
+
+      <div class="nav-item" onclick="setNav(this)">
+        <div class="nav-icon">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        </div>
+        Configurações
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill" role="button" tabindex="0" aria-label="Conta do usuário">
+        <div class="user-avatar" aria-hidden="true">MS</div>
+        <div class="user-info">
+          <div class="user-name">Melissa Studio</div>
+          <div class="user-plan">Plano Pro</div>
+        </div>
+        <svg width="12" height="12" fill="none" stroke="var(--r-muted)" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" role="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
+          <svg width="16" height="16" fill="none" stroke="var(--r-muted2)" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-left">
+          <h1>Dashboard de Retenção</h1>
+          <p>Hoje, 09 de maio de 2026 · Últimos 30 dias</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="tabs" role="tablist" aria-label="Período de análise">
+          <div class="tab active" role="tab" aria-selected="true" onclick="setTab(this)">30 dias</div>
+          <div class="tab" role="tab" aria-selected="false" onclick="setTab(this)">60 dias</div>
+          <div class="tab" role="tab" aria-selected="false" onclick="setTab(this)">90 dias</div>
+        </div>
+        <button class="btn btn-ghost" aria-label="Importar arquivo CSV">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Importar CSV
+        </button>
+        <button class="btn btn-primary" aria-label="Iniciar recuperação automática de clientes">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Iniciar Recuperação
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ALERT BANNER -->
+      <div class="alert-banner" role="alert" aria-live="polite">
+        <div class="alert-icon" aria-hidden="true">
+          <svg width="18" height="18" fill="none" stroke="var(--r-red)" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="alert-text">
+          <strong>23 clientes importantes estão prestes a abandonar sua empresa</strong>
+          <p>5 deles não voltam há mais de 45 dias · ticket médio combinado: R$ 4.200/mês</p>
+        </div>
+        <div class="alert-cta" aria-hidden="true">
+          Recuperar agora
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <section class="metrics-row" aria-label="Métricas principais">
+
+        <div class="metric-card green">
+          <div class="metric-label">Receita Recuperada</div>
+          <div class="metric-value">R$18.4k</div>
+          <div class="metric-delta"><span class="delta-up">↑ 31%</span>&nbsp;vs mês anterior</div>
+        </div>
+
+        <div class="metric-card red">
+          <div class="metric-label">Clientes em Risco</div>
+          <div class="metric-value">23</div>
+          <div class="metric-delta"><span class="delta-dn">↑ 4</span>&nbsp;novos esta semana</div>
+        </div>
+
+        <div class="metric-card purple">
+          <div class="metric-label">Clientes Recuperados</div>
+          <div class="metric-value">47</div>
+          <div class="metric-delta"><span class="delta-up">↑ 12</span>&nbsp;vs mês anterior</div>
+        </div>
+
+        <div class="metric-card amber">
+          <div class="metric-label">Taxa de Retorno</div>
+          <div class="metric-value">68%</div>
+          <div class="metric-delta"><span class="delta-up">↑ 8pp</span>&nbsp;vs mês anterior</div>
+        </div>
+
+      </section>
+
+      <!-- MAIN GRID -->
+      <div class="main-grid">
+
+        <!-- CLIENT TABLE -->
+        <section class="card" aria-label="Clientes em risco">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Clientes em Risco</div>
+              <div class="card-sub">Ordenados por score de abandono</div>
+            </div>
+            <div class="card-action" role="button" tabindex="0">Ver todos →</div>
+          </div>
+          <div class="ct-scroll">
+            <div class="client-table" role="table" aria-label="Lista de clientes em risco">
+
+              <div class="ct-header" role="row">
+                <span role="columnheader">Cliente</span>
+                <span role="columnheader" class="ct-col-lastseen">Sem retorno</span>
+                <span role="columnheader" class="ct-col-ticket">Ticket médio</span>
+                <span role="columnheader">Risco</span>
+                <span role="columnheader" class="ct-col-action">Ação</span>
+              </div>
+
+              <div class="ct-row" role="row">
+                <div class="client-info" role="cell">
+                  <div class="client-avatar av-red" aria-hidden="true">KM</div>
+                  <div>
+                    <div class="client-name">Karla Medeiros</div>
+                    <div class="client-seg">Estética · VIP</div>
+                  </div>
+                </div>
+                <div role="cell" class="ct-col-lastseen">
+                  <div class="col-val">48 dias</div>
+                  <div class="col-muted">era semanal</div>
+                </div>
+                <div role="cell" class="ct-col-ticket">
+                  <div class="col-val">R$ 380</div>
+                  <div class="col-muted">caiu 60%</div>
+                </div>
+                <div role="cell"><span class="risk-pill risk-high"><span class="risk-dot" aria-hidden="true"></span>Alto</span></div>
+                <div role="cell" class="ct-col-action"><button class="action-btn action-recover" aria-label="Recuperar Karla Medeiros">▷ Recuperar</button></div>
+              </div>
+
+              <div class="ct-row" role="row">
+                <div class="client-info" role="cell">
+                  <div class="client-avatar av-red" aria-hidden="true">RB</div>
+                  <div>
+                    <div class="client-name">Renata Bastos</div>
+                    <div class="client-seg">Clínica · Recorrente</div>
+                  </div>
+                </div>
+                <div role="cell" class="ct-col-lastseen">
+                  <div class="col-val">35 dias</div>
+                  <div class="col-muted">era quinzenal</div>
+                </div>
+                <div role="cell" class="ct-col-ticket">
+                  <div class="col-val">R$ 520</div>
+                  <div class="col-muted">estável</div>
+                </div>
+                <div role="cell"><span class="risk-pill risk-high"><span class="risk-dot" aria-hidden="true"></span>Alto</span></div>
+                <div role="cell" class="ct-col-action"><button class="action-btn action-recover" aria-label="Recuperar Renata Bastos">▷ Recuperar</button></div>
+              </div>
+
+              <div class="ct-row" role="row">
+                <div class="client-info" role="cell">
+                  <div class="client-avatar av-amber" aria-hidden="true">TS</div>
+                  <div>
+                    <div class="client-name">Thais Souza</div>
+                    <div class="client-seg">Estética · Recorrente</div>
+                  </div>
+                </div>
+                <div role="cell" class="ct-col-lastseen">
+                  <div class="col-val">22 dias</div>
+                  <div class="col-muted">era semanal</div>
+                </div>
+                <div role="cell" class="ct-col-ticket">
+                  <div class="col-val">R$ 210</div>
+                  <div class="col-muted">caiu 35%</div>
+                </div>
+                <div role="cell"><span class="risk-pill risk-med"><span class="risk-dot" aria-hidden="true"></span>Médio</span></div>
+                <div role="cell" class="ct-col-action"><button class="action-btn action-view" aria-label="Ver perfil de Thais Souza">Ver perfil</button></div>
+              </div>
+
+              <div class="ct-row" role="row">
+                <div class="client-info" role="cell">
+                  <div class="client-avatar av-amber" aria-hidden="true">PL</div>
+                  <div>
+                    <div class="client-name">Patricia Lima</div>
+                    <div class="client-seg">Clínica · Nova</div>
+                  </div>
+                </div>
+                <div role="cell" class="ct-col-lastseen">
+                  <div class="col-val">19 dias</div>
+                  <div class="col-muted">2ª visita</div>
+                </div>
+                <div role="cell" class="ct-col-ticket">
+                  <div class="col-val">R$ 160</div>
+                  <div class="col-muted">esperado</div>
+                </div>
+                <div role="cell"><span class="risk-pill risk-med"><span class="risk-dot" aria-hidden="true"></span>Médio</span></div>
+                <div role="cell" class="ct-col-action"><button class="action-btn action-view" aria-label="Ver perfil de Patricia Lima">Ver perfil</button></div>
+              </div>
+
+              <div class="ct-row" role="row">
+                <div class="client-info" role="cell">
+                  <div class="client-avatar av-green" aria-hidden="true">MC</div>
+                  <div>
+                    <div class="client-name">Mariana Costa</div>
+                    <div class="client-seg">Estética · VIP</div>
+                  </div>
+                </div>
+                <div role="cell" class="ct-col-lastseen">
+                  <div class="col-val">8 dias</div>
+                  <div class="col-muted">dentro do prazo</div>
+                </div>
+                <div role="cell" class="ct-col-ticket">
+                  <div class="col-val">R$ 490</div>
+                  <div class="col-muted">normal</div>
+                </div>
+                <div role="cell"><span class="risk-pill risk-low"><span class="risk-dot" aria-hidden="true"></span>Baixo</span></div>
+                <div role="cell" class="ct-col-action"><button class="action-btn action-view" aria-label="Ver perfil de Mariana Costa">Ver perfil</button></div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- SIDE COLUMN -->
+        <div class="side-col">
+
+          <!-- DONUT RISCO -->
+          <section class="card" aria-label="Distribuição de risco da base">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Risco da Base</div>
+                <div class="card-sub">142 clientes ativos</div>
+              </div>
+            </div>
+            <div class="donut-wrap">
+              <div style="position:relative;width:140px;height:140px;">
+                <svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Gráfico de risco: 55% baixo, 29% médio, 16% alto">
+                  <title>Distribuição de risco da base de clientes</title>
+                  <circle cx="70" cy="70" r="52" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="18"/>
+                  <circle cx="70" cy="70" r="52" fill="none" stroke="#2dd4a7" stroke-width="18"
+                    stroke-dasharray="179.68 326.7" stroke-dashoffset="0"
+                    transform="rotate(-90 70 70)" opacity="0.85"/>
+                  <circle cx="70" cy="70" r="52" fill="none" stroke="#f5a623" stroke-width="18"
+                    stroke-dasharray="94.74 326.7" stroke-dashoffset="-179.68"
+                    transform="rotate(-90 70 70)" opacity="0.85"/>
+                  <circle cx="70" cy="70" r="52" fill="none" stroke="#f04f5a" stroke-width="18"
+                    stroke-dasharray="52.27 326.7" stroke-dashoffset="-274.42"
+                    transform="rotate(-90 70 70)" opacity="0.9"/>
+                  <text x="70" y="66" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-size="22" font-weight="700" fill="#f04f5a">16%</text>
+                  <text x="70" y="82" text-anchor="middle" font-family="Barlow,sans-serif" font-size="9" fill="#6b6b7e">alto risco</text>
+                </svg>
+              </div>
+              <div class="donut-legend" role="list">
+                <div class="legend-item" role="listitem">
+                  <div class="legend-dot" style="background:var(--r-green)" aria-hidden="true"></div>
+                  <span class="legend-name">Baixo risco</span>
+                  <span class="legend-count">78</span>
+                  <span class="legend-pct">55%</span>
+                </div>
+                <div class="legend-item" role="listitem">
+                  <div class="legend-dot" style="background:var(--r-amber)" aria-hidden="true"></div>
+                  <span class="legend-name">Médio risco</span>
+                  <span class="legend-count">41</span>
+                  <span class="legend-pct">29%</span>
+                </div>
+                <div class="legend-item" role="listitem">
+                  <div class="legend-dot" style="background:var(--r-red)" aria-hidden="true"></div>
+                  <span class="legend-name">Alto risco</span>
+                  <span class="legend-count">23</span>
+                  <span class="legend-pct">16%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ACTIVITY -->
+          <section class="card" aria-label="Atividade recente">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Atividade Recente</div>
+                <div class="card-sub">Recuperações e alertas</div>
+              </div>
+            </div>
+            <div class="whatsapp-bar" role="status" aria-live="polite" aria-label="WhatsApp conectado, 12 mensagens enviadas hoje">
+              <div class="wa-dot" aria-hidden="true"></div>
+              <div class="wa-text">Conectado · <strong>12 msgs hoje</strong></div>
+              <div class="wa-count">98%</div>
+            </div>
+            <div role="feed" aria-label="Feed de atividade">
+
+              <div class="activity-item">
+                <div class="act-icon act-green" aria-hidden="true">
+                  <svg width="13" height="13" fill="none" stroke="#2dd4a7" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="act-text">
+                  <div class="act-msg"><strong>Karla Medeiros</strong> respondeu ao cupom</div>
+                  <div class="act-time">há 2 horas</div>
+                </div>
+                <div class="act-val">+R$380</div>
+              </div>
+
+              <div class="activity-item">
+                <div class="act-icon act-purple" aria-hidden="true">
+                  <svg width="13" height="13" fill="none" stroke="#8b7ff5" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div class="act-text">
+                  <div class="act-msg">Campanha <strong>"Volta pra gente"</strong> enviada</div>
+                  <div class="act-time">há 4 horas · 8 clientes</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="act-icon act-red" aria-hidden="true">
+                  <svg width="13" height="13" fill="none" stroke="#f04f5a" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+                </div>
+                <div class="act-text">
+                  <div class="act-msg"><strong>Renata Bastos</strong> entrou no alto risco</div>
+                  <div class="act-time">há 6 horas · 35 dias sem retorno</div>
+                </div>
+                <div class="act-val neg">Risco</div>
+              </div>
+
+              <div class="activity-item">
+                <div class="act-icon act-green" aria-hidden="true">
+                  <svg width="13" height="13" fill="none" stroke="#2dd4a7" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="act-text">
+                  <div class="act-msg"><strong>Amanda F.</strong> retornou após 28 dias</div>
+                  <div class="act-time">ontem</div>
+                </div>
+                <div class="act-val">+R$520</div>
+              </div>
+
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+    </div><!-- /.content -->
+  </main><!-- /.main -->
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav" aria-label="Navegação mobile">
+    <div class="mobile-nav-inner">
+      <div class="mnav-item active" onclick="setMobileNav(this)" aria-label="Dashboard">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="mnav-item" onclick="setMobileNav(this)" aria-label="Clientes - 23 em risco">
+        <span class="mnav-badge" aria-hidden="true">23</span>
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Clientes</span>
+      </div>
+      <div class="mnav-item" onclick="setMobileNav(this)" aria-label="Campanhas">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Campanhas</span>
+      </div>
+      <div class="mnav-item" onclick="setMobileNav(this)" aria-label="Métricas">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Métricas</span>
+      </div>
+      <div class="mnav-item" onclick="setMobileNav(this)" aria-label="Mais opções">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        <span>Mais</span>
+      </div>
+    </div>
+  </nav>
+
+</div><!-- /.layout -->
+
+<script>
+  /* ===== SIDEBAR TOGGLE ===== */
+  const sidebar      = document.getElementById('sidebar');
+  const overlay      = document.getElementById('sidebarOverlay');
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+    hamburgerBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+    hamburgerBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  hamburgerBtn.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+
+  overlay.addEventListener('click', closeSidebar);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSidebar();
+  });
+
+  /* ===== CLOSE SIDEBAR ON WIDE SCREEN ===== */
+  const mq = window.matchMedia('(min-width: 1025px)');
+  mq.addEventListener('change', (e) => { if (e.matches) closeSidebar(); });
+
+  /* ===== NAV ITEMS ===== */
+  function setNav(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    if (window.matchMedia('(max-width: 1024px)').matches) closeSidebar();
+  }
+
+  /* ===== TABS ===== */
+  function setTab(el) {
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    el.classList.add('active');
+    el.setAttribute('aria-selected', 'true');
+  }
+
+  /* ===== MOBILE NAV ===== */
+  function setMobileNav(el) {
+    document.querySelectorAll('.mnav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  /* ===== KEYBOARD: hamburger ===== */
+  hamburgerBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hamburgerBtn.click(); }
+  });
+</script>
+
+</body>
+</html>
